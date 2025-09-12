@@ -1,0 +1,137 @@
+/* .calendar-card {
+  max-width: 700px; 
+}
+
+.day-card {
+  height: 80px;
+  border: 1px solid #f1f1f1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.day-number {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  text-align: center;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+
+.day-card:hover .day-number {
+  background: #1976d2; 
+  color: white;
+}
+
+.day-card.selected .day-number {
+  background: #1565c0;   
+  color: white;
+}
+
+.fab {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.fab{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+} */
+.calendar-card {
+  max-width: 500px; /* slightly narrower */
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.card-body {
+  padding: 1rem;
+}
+
+/* Header (Month & Year) */
+.card-body > .d-flex {
+  background: linear-gradient(90deg, #4e54c8, #8f94fb); /* attractive blue */
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+}
+
+/* Weekday Names */
+.row.text-center.fw-bold {
+ background: linear-gradient(90deg, #4e54c8, #8f94fb);
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  padding: auto;
+  text-align: center;
+}
+
+/* Day Cards */
+.day-card {
+  height: 70px; /* slightly smaller */
+  width: calc(100% / 7 - 4px); /* adjust width for spacing */
+  margin: 2px;
+  border-radius: 10px;
+  border: 1px solid #f1f1f1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.day-card:hover .day-number {
+ background: linear-gradient(90deg, #4e54c8, #8f94fb);
+  color: white;
+}
+
+.day-card.selected .day-number {
+ background: linear-gradient(90deg, #4e54c8, #8f94fb);
+  color: white;
+}
+
+.day-number {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  text-align: center;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Floating Action Button */
+.fab {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 10%;
+  width: 80px;
+  height: 40px;
+  font-size: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgb(2, 80, 248);
+
+  color: white;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  transition: background 0.3s;
+}
+
+.fab:hover {
+background: linear-gradient(90deg, #4e54c8, #8f94fb);
+}

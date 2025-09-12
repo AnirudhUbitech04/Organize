@@ -1,0 +1,520 @@
+CREATE TABLE calendar_logs(
+calendar_id INT AUTO_INCREMENT PRIMARY KEY,
+org_id INT NOT NULL,
+created_date DATE NOT NULL,
+login_time TIME,
+logout_time TIME
+);
+
+                    CREATE TABLE IF NOT EXISTS organization(
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    org_name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    password VARCHAR(255) NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                    );
+
+
+
+
+                    {
+                    "org_name": "Ubitech",
+                    "email": "test@ubi.com",
+                    "password": "Ubi@1234"
+                    }
+
+                  
+              
+                    CREATE TABLE IF NOT EXISTS module(
+                    mod_id INT AUTO_INCREMENT PRIMARY KEY,
+                    mod_name VARCHAR(255) NOT NULL,
+                    status ENUM('active', 'inactive') DEFAULT 'active',
+                    org_id INT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY(org_id) REFERENCES organization(id) ON DELETE CASCADE
+                    );
+
+
+                    CREATE TABLE IF NOT EXISTS organization (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    org_name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    password VARCHAR(255) NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    login_time DATETIME NULL,
+                    logout_time DATETIME NULL
+                    );
+
+                    CREATE TABLE calendar_logs(
+                    calendar_id INT AUTO_INCREMENT PRIMARY KEY,
+                    org_id INT NOT NULL,
+                    created_date DATE NOT NULL,
+                    login_time TIME,
+                    logout_time TIME
+                    );
+ 
+                       CREATE TABLE IF NOT EXISTS module(
+                    mod_id INT AUTO_INCREMENT PRIMARY KEY,
+                    mod_name VARCHAR(255) NOT NULL,
+                    status ENUM('active', 'inactive') DEFAULT 'active',
+                    org_id INT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY(org_id) REFERENCES organization(id) ON DELETE CASCADE
+                    );
+                   
+ CREATE TABLE IF NOT EXISTS organization (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    org_name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    password VARCHAR(255) NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    login_time DATETIME NULL,
+                    logout_time DATETIME NULL
+                    );
+
+import { Component, OnInit } from '@angular/core';
+import { CalendarService } from '../services/calendar.service';
+
+@Component({
+  selector: 'app-calendar',
+  templateUrl: './calendar.component.html',
+  styleUrls: ['./calendar.component.css']
+})
+export class CalendarComponent implements OnInit {
+  currentYear = new Date().getFullYear();
+  currentMonth = new Date().getMonth();
+  selectedDate: string | null = null;
+  logs: any[] = [];
+  calendarDays: any[] = [];
+  logDates: string[] = []; 
+
+  todoOpen = false;
+  showChart = false;
+  todoList: any[] = [];
+
+  weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  monthNames = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
+
+  constructor(private calendarService: CalendarService) {}
+
+  ngOnInit() {
+    this.generateCalendar();
+    this.fetchAllLogsForMonth();
+  }
+
+  generateCalendar() {
+    this.calendarDays = [];
+    const firstDay = new Date(this.currentYear, this.currentMonth, 1).getDay();
+    const daysInMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) this.calendarDays.push({ date: null, fullDate: null });
+    for (let d = 1; d <= daysInMonth; d++) {
+      const fullDate = new Date(this.currentYear, this.currentMonth, d).toISOString().split('T')[0];
+      this.calendarDays.push({ date: d, fullDate });
+    }
+    while (this.calendarDays.length < 42) this.calendarDays.push({ date: null, fullDate: null });
+  }
+
+  prevMonth() {
+    if (this.currentMonth === 0) { this.currentMonth = 11; this.currentYear--; } 
+    else this.currentMonth--;
+    this.generateCalendar();
+    this.fetchAllLogsForMonth();
+  }
+
+  nextMonth() {
+    if (this.currentMonth === 11) { this.currentMonth = 0; this.currentYear++; } 
+    else this.currentMonth++;
+    this.generateCalendar();
+    this.fetchAllLogsForMonth();
+  }
+
+  fetchAllLogsForMonth() {
+    this.logDates = [];
+    const totalDays = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
+    for (let d = 1; d <= totalDays; d++) {
+      const dateStr = new Date(this.currentYear, this.currentMonth, d).toISOString().split('T')[0];
+      this.calendarService.getLogs(dateStr).subscribe((logs: any[]) => {
+        if (logs.length > 0 && !this.logDates.includes(dateStr)) this.logDates.push(dateStr);
+      });
+    }
+  }
+
+  selectDate(date: string) {
+    if (!date) return;
+    if (this.selectedDate === date) { this.selectedDate = null; this.logs = []; return; }
+    this.selectedDate = date;
+
+    this.calendarService.getLogs(date).subscribe((existingLogs: any[]) => {
+      if (existingLogs.length === 0) {
+        this.calendarService.saveLog({ created_date: date }).subscribe(() => {
+          this.calendarService.getLogs(date).subscribe((data: any[]) => {
+            this.logs = data;
+            this.logDates.push(date);
+          });
+        });
+      } else this.logs = existingLogs;
+    });
+  }
+
+  isToday(date: string) {
+    const today = new Date().toISOString().split('T')[0];
+    return date === today;
+  }
+
+  hasLog(date: string) {
+    return this.logDates.includes(date);
+  }
+
+  openTodoList() {
+    this.todoOpen = true;
+    this.showChart = false;
+    this.fetchTodoList();
+  }
+
+  openChartPage() {
+    this.showChart = true;
+    this.todoOpen = false;
+  }
+
+  fetchTodoList() {
+    this.calendarService.getTodos().subscribe((data: any[]) => {
+      this.todoList = data;
+    });
+  }
+}
+
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './login.component.html'
+})
+export class LoginComponent {
+  formData = {
+    org_name: '',
+    email: '',
+    password: ''
+  };
+
+  constructor(private authService: AuthService, private router: Router) {}
+
+  login() {
+    const today = new Date();
+    const day = today.getDay(); 
+
+    if (day === 0 || day === 6) {  
+      alert(' Today is weekend (Saturday/Sunday), login is not allowed!');
+      return; 
+    }
+
+   
+    this.authService.login(this.formData).subscribe({
+      next: (res: any) => {
+        if (res.status === 'success') {
+          this.authService.saveSession(res.token, res.user);
+          this.router.navigate(['/dashboard']);
+        } else {
+          alert('Login failed: ' + res.message);
+        }
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Login failed');
+      }
+    });
+  }
+}
+
+<?php
+
+namespace App\Controllers\Api;
+
+use App\Controllers\BaseController;
+use App\Models\OrganizationModel;
+
+class OrganizationController extends BaseController
+{
+    protected $model;
+    protected $session;
+
+    public function __construct()
+    {
+        $this->model = new OrganizationModel();
+        $this->session = session(); 
+    }
+
+    public function login()
+    {
+        $json = $this->request->getJSON(true);
+
+        if (!isset($json['org_name'], $json['email'], $json['password'])) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'org_name, email and password are required'
+            ])->setStatusCode(400);
+        }
+
+   
+        $today = date('w'); 
+        if ($today == 0 || $today == 6) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Login is not allowed on Saturday or Sunday!'
+            ])->setStatusCode(403);
+        }
+
+        $user = $this->model
+                     ->where('email', $json['email'])
+                     ->where('org_name', $json['org_name'])
+                     ->first();
+
+        if (!$user || $user['password'] !== $json['password']) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Invalid credentials'
+            ])->setStatusCode(401);
+        }
+
+        
+        $this->model->update($user['id'], [
+            'login_time'  => date('Y-m-d H:i:s'),
+            'logout_time' => null
+        ]);
+
+        $this->session->set([
+            'user_id'   => $user['id'],
+            'org_id'    => $user['id'],
+            'org_name'  => $user['org_name'],
+            'email'     => $user['email'],
+            'isLoggedIn'=> true
+        ]);
+
+        $token = base64_encode($json['email'] . ':' . time());
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'token'  => $token,
+            'user'   => [
+                'id'       => $user['id'],
+                'org_name' => $user['org_name'],
+                'email'    => $user['email']
+            ]
+        ]);
+    }
+
+    public function logout()
+    {
+        $json = $this->request->getJSON(true);
+        $userId = $json['user_id'] ?? null;
+
+        if (!$userId) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'user_id is required for logout'
+            ])->setStatusCode(400);
+        }
+
+        $user = $this->model->find($userId);
+        if (!$user) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'User not found'
+            ])->setStatusCode(404);
+        }
+
+        $this->model->update($userId, [
+            'logout_time' => date('Y-m-d H:i:s')
+        ]);
+
+        $this->session->destroy();
+
+        return $this->response->setJSON([
+            'status'  => 'success',
+            'message' => 'Logged out successfully'
+        ]);
+    }
+}
+bro ab mujhe ye condition lgani h sunday ko to user login nhi kr payega or month me 1 or 3 saturday ko login nhi kr paye user
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CalendarService {
+  private baseUrl = 'http://localhost/Demo/calendar';
+
+  constructor(private http: HttpClient) {}
+
+
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    });
+  }
+
+ 
+  getTodos(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/todos`, {
+      headers: this.getAuthHeaders(),
+      withCredentials: true
+    });
+  }
+
+  saveTodo(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/todos/insert`, data, {
+      headers: this.getAuthHeaders(),
+      withCredentials: true
+    });
+  }
+
+  updateTodo(data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/todos/update/${data.id}`, data, {
+      headers: this.getAuthHeaders(),
+      withCredentials: true
+    });
+  }
+
+  
+getLogs(date: string): Observable<any[]> {
+  return this.http.get<any[]>(`${this.baseUrl}/logs/${date}`, {
+    withCredentials: true
+  });
+}
+
+saveLog(data: any): Observable<any> {
+  return this.http.post(`${this.baseUrl}/logs/insert`, data, {
+    withCredentials: true
+  });
+}
+
+
+}
+<?php
+namespace App\Models;
+use CodeIgniter\Model;
+
+class CalendarModel extends Model
+{
+    protected $table = 'calendar';
+    protected $primaryKey = 'calendar_id';
+    protected $allowedFields = ['org_id','created_date','login_time','logout_time'];
+}
+<?php
+
+namespace App\Controllers;
+
+use CodeIgniter\RESTful\ResourceController;
+use App\Models\CalendarModel;
+use App\Models\TodoModel;
+
+class CalendarController extends ResourceController
+{
+    protected $format = 'json';
+
+    protected $calendarModel;
+    protected $todoModel;
+
+    public function __construct()
+    {
+        $this->calendarModel = new CalendarModel();
+        $this->todoModel = new TodoModel();
+    }
+
+  
+    public function getLogs($date)
+    {
+       $session = session();
+$orgId = $session->get('user_id');
+
+if (!$orgId) {
+    return $this->failUnauthorized('Not logged in');
+}
+
+
+        $logs = $this->calendarModel->where('org_id', $orgId)
+                                   ->where('created_date', $date)
+                                   ->findAll();
+
+        return $this->respond($logs);
+    }
+
+  
+    public function insertLog()
+    {
+        $session = session();
+        $orgId = $session->get('user_id');
+
+        if (!$orgId) {
+            return $this->failUnauthorized('Not logged in');
+        }
+
+        $data = $this->request->getJSON(true);
+        $date = $data['created_date'] ?? date('Y-m-d');
+
+     
+        $existingLog = $this->calendarModel->where('org_id', $orgId)
+                                           ->where('created_date', $date)
+                                           ->first();
+
+        if ($existingLog) {
+            $updateData = [];
+            if (isset($data['login_time'])) $updateData['login_time'] = $data['login_time'];
+            if (isset($data['logout_time'])) $updateData['logout_time'] = $data['logout_time'];
+
+            if (!empty($updateData)) {
+                $this->calendarModel->update($existingLog['calendar_id'], $updateData);
+                return $this->respondUpdated(['message' => 'Log updated successfully']);
+            }
+
+            return $this->respond(['message' => 'Log already exists for this date']);
+        }
+
+        
+        $insertData = [
+            'org_id'       => $orgId,
+            'created_date' => $date,
+            'login_time'   => $data['login_time'] ?? null,
+            'logout_time'  => $data['logout_time'] ?? null,
+        ];
+
+        $this->calendarModel->insert($insertData);
+
+        return $this->respondCreated(['message' => 'Log inserted successfully']);
+    }
+
+   
+    public function todos()
+    {
+        return $this->respond($this->todoModel->findAll());
+    }
+
+
+    public function insertTodo()
+    {
+        $data = $this->request->getJSON(true);
+        $this->todoModel->insert($data);
+        return $this->respondCreated($data);
+    }
+
+    public function updateTodo($id = null)
+    {
+        $data = $this->request->getJSON(true);
+        $this->todoModel->update($id, $data);
+        return $this->respond($data);
+    }
+}
+bro me jis org_id se login kr rha hu to me calendar me se jis date pr me click kru meri org_id jo hogi bo hi dynamic updates ho jaye sql table me or login_time or logout_time bhi updates ho jaye 

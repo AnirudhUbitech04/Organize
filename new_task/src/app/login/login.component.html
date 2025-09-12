@@ -1,0 +1,30 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-4">
+      <div class="card shadow p-4">
+        <h3 class="text-center mb-4">Organization Login</h3>
+
+        <form #loginForm="ngForm" (ngSubmit)="login()">
+          <div class="mb-3">
+            <input type="text" class="form-control" placeholder="Organization Name"
+                   [(ngModel)]="formData.org_name" name="org_name" required>
+          </div>
+
+          <div class="mb-3">
+            <input type="email" class="form-control" placeholder="Email"
+                   [(ngModel)]="formData.email" name="email" required>
+          </div>
+
+          <div class="mb-3">
+            <input type="password" class="form-control" placeholder="Password"
+                   [(ngModel)]="formData.password" name="password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100" [disabled]="loginForm.invalid">
+            Login
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
