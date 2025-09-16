@@ -1,0 +1,286 @@
+<div class="container py-5" style="min-height: 100vh; background: #f5f7fa;">
+  <!-- Toggle -->
+  <div class="d-flex justify-content-end mb-4">
+    <button class="btn btn-outline-dark" (click)="toggleView()">
+      {{ showUserTable ? 'Back to Registration' : 'All Users ' }}
+    </button>
+  </div>
+
+  <!-- Registration Form -->
+  <div *ngIf="!showUserTable">
+    <div class="card shadow border-0 rounded-4 overflow-hidden mx-auto" style="max-width: 1000px;">
+      <div class="row g-0">
+        <!-- Form Section -->
+        <div class="col-md-7 p-5 bg-white">
+          <h3 class="mb-4 text-center fw-bold">Registration Form</h3>
+
+          <form [formGroup]="userForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data" novalidate>
+            <div class="row g-3">
+
+              <div class="col-md-6">
+                <label class="form-label">Name</label>
+                <input type="text" formControlName="name" class="form-control border-0 border-bottom"
+                  placeholder="Your name" [class.is-invalid]="getBackendError('name')">
+                <div class="invalid-feedback">{{ getBackendError('name') }}</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" formControlName="email" class="form-control border-0 border-bottom"
+                 [class.is-invalid]="getBackendError('email')">
+                <div class="invalid-feedback">{{ getBackendError('email') }}</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Password</label>
+                <input type="password" formControlName="password" class="form-control border-0 border-bottom"
+                   [class.is-invalid]="getBackendError('password')">
+                <div class="invalid-feedback">{{ getBackendError('password') }}</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" formControlName="phone" class="form-control border-0 border-bottom"
+                 [class.is-invalid]="getBackendError('phone')">
+                <div class="invalid-feedback">{{ getBackendError('phone') }}</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Country</label>
+                <select formControlName="country" class="form-select border-0 border-bottom"
+                      placeholder="Country name"   [class.is-invalid]="getBackendError('country')">
+                  <option value="">Choose...</option>
+                  <option *ngFor="let c of countries" [ngValue]="c">{{ c.country_name }}</option>
+                </select>
+                <div class="invalid-feedback">{{ getBackendError('country') }}</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">State</label>
+                <select formControlName="state" class="form-select border-0 border-bottom"
+                    placeholder="State name"     [class.is-invalid]="getBackendError('state')">
+                  <option value="">Choose...</option>
+                  <option *ngFor="let s of states" [ngValue]="s">{{ s.state_name }}</option>
+                </select>
+                <div class="invalid-feedback">{{ getBackendError('state') }}</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">City</label>
+                <ng-container *ngIf="cities.length; else cityInput">
+                  <select formControlName="city" class="form-select border-0 border-bottom"
+                          [class.is-invalid]="getBackendError('city')">
+                    <option value="">Choose...</option>
+                    <option *ngFor="let city of cities" [ngValue]="city">{{ city.city_name }}</option>
+                  </select>
+                </ng-container>
+                <ng-template #cityInput>
+                  <input type="text" formControlName="city" class="form-control border-0 border-bottom"
+                         placeholder="City name" [class.is-invalid]="getBackendError('city')">
+                </ng-template>
+                <div class="invalid-feedback">{{ getBackendError('city') }}</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Pincode</label>
+                <input type="text" formControlName="pincode" class="form-control border-0 border-bottom"
+                  placeholder="6-digit code" [class.is-invalid]="getBackendError('pincode')">
+                <div class="invalid-feedback">{{ getBackendError('pincode') }}</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Profile Image</label>
+                <input type="file" (change)="onFileSelected($event)" class="form-control"
+                       accept=".jpg,.jpeg,.png" [class.is-invalid]="getBackendError('image')">
+                <div class="invalid-feedback">{{ getBackendError('image') }}</div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-4">
+              <button type="submit" class="btn btn-dark w-100 py-2 fw-semibold"
+                      [disabled]="isLoading">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                {{ isLoading ? 'Submitting...' : 'Submit Registration' }}
+              </button>
+            </div>
+
+            <!-- Error or Success -->
+            <div class="mt-3 text-center">
+              <div *ngIf="backendErrors.general" class="text-danger fw-semibold">{{ backendErrors.general }}</div>
+              <div *ngIf="successMessage" class="text-success fw-semibold">{{ successMessage }}</div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="col-md-5 d-flex flex-column justify-content-center align-items-center bg-light p-4 text-center">
+          
+          <div *ngIf="previewUrl">
+            <img [src]="previewUrl" class="img-fluid rounded-circle shadow" style="width: 150px; height: 150px;">
+            <p class="mt-3 text-muted">Image Preview</p>
+          </div>
+          <div *ngIf="!previewUrl" class="text-muted">
+            <i class="bi bi-person-circle fs-1"></i>
+            <p class="mt-2">Profile image will appear here</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Table -->
+  <div *ngIf="showUserTable" class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-dark text-white text-center">
+      <h5 class="mb-0">Registered Users</h5>
+    </div>
+    <div class="card-body p-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle table-striped table-bordered">
+          <thead class="table-dark text-center">
+            <tr>
+              <th>Name</th><th>Email</th><th>Phone</th>
+              <th>Country</th><th>State</th><th>City</th>
+              <th>Pincode</th><th>Profile</th>
+            </tr>
+          </thead>
+          <tbody class="text-center">
+            <tr *ngFor="let user of users">
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phone }}</td>
+              <td>{{ user.country }}</td>
+              <td>{{ user.state || 'N/A' }}</td>
+              <td>{{ user.city }}</td>
+              <td>{{ user.pincode }}</td>
+              <td>
+                <img *ngIf="user.image" [src]="'http://localhost/codeigniter' + user.image"
+                     class="rounded-circle" style="height: 60px; width: 60px;">
+                <span *ngIf="!user.image">No image</span>
+              </td>
+            </tr>
+            <tr *ngIf="!users.length">
+              <td colspan="8" class="text-muted">No users found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data" novalidate class="container mt-4 p-4 border rounded bg-white shadow-sm" style="max-width: 600px;">
+
+  <h4 class="mb-4 text-primary">Register</h4>
+
+  <div class="mb-3">
+    <label>Name</label>
+    <input formControlName="name" class="form-control" placeholder="Enter name" />
+  <div *ngIf="getError('name')" class="text-danger mt-1">{{ getError('name') }}</div>
+
+  </div>
+
+  <div class="mb-3">
+    <label>Email</label>
+    <input formControlName="email" type="email" class="form-control" placeholder="Enter email" />
+  </div>
+
+  <div class="mb-3">
+    <label>Password</label>
+    <input type="password" formControlName="password" class="form-control" placeholder="Enter password" />
+  </div>
+
+  <div class="mb-3">
+    <label>Phone</label>
+    <input formControlName="phone" class="form-control" placeholder="Enter phone number" />
+  </div>
+
+  <div class="mb-3">
+    <label>Country</label>
+    <select formControlName="country_id" (change)="onCountryChange($event)" class="form-select">
+      <option value="">Select Country</option>
+      <option *ngFor="let c of countries" [value]="c.id">{{ c.country_name }}</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label>State</label>
+    <select formControlName="state_id" (change)="onStateChange($event)" class="form-select">
+      <option value="">Select State</option>
+      <option *ngFor="let s of states" [value]="s.id">{{ s.state_name }}</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label>City</label>
+    <select formControlName="city_id" class="form-select">
+      <option value="">Select City</option>
+      <option *ngFor="let city of cities" [value]="city.id">{{ city.city_name }}</option>
+      
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label>Upload Image (JPG, 75KB)</label>
+    <input type="file" (change)="onFileChange($event)" class="form-control" />
+    <div *ngIf="imageError" class="text-danger mt-1">{{ imageError }}</div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100">Register</button>
+</form> 
+
+
+
+
+
+<div class="container mt-5">
+  <h2 class="mb-4 text-primary">All Registered Users</h2>
+
+  <div class="text-end mb-3">
+    <button (click)="getUsers()" class="btn btn-success">
+      <i class="bi bi-eye-fill me-1"></i> Show Data
+    </button>
+  </div>
+
+  <div *ngIf="users.length > 0" class="table-responsive">
+    <table class="table table-bordered table-hover table-striped align-middle shadow-sm">
+      <thead class="table-dark">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Phone</th>
+          <th scope="col">Country</th>
+          <th scope="col">State</th>
+          <th scope="col">City</th>
+          <th scope="col">Image</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users; let i = index">
+          <th scope="row">{{ i + 1 }}</th>
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.phone }}</td>
+          <td>{{ user.country }}</td>
+          <td>{{ user.state }}</td>
+          <td>{{ user.city }}</td>
+          <td>
+            <img 
+              *ngIf="user.image_path" 
+              [src]="'http://localhost/codeigniter/' + user.image_path"
+              alt="User Image"
+              class="img-thumbnail rounded shadow-sm"
+              width="80"
+              height="80"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="users.length === 0" class="alert alert-warning text-center mt-4">
+    No users found. Click "Show Data" to load users.
+  </div>
+</div> -->

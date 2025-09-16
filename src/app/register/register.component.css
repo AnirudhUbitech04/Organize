@@ -1,0 +1,6 @@
+input.form-control,
+select.form-select {
+  transition: all 0.3s ease;
+  background-color: #fff;
+ 
+}
